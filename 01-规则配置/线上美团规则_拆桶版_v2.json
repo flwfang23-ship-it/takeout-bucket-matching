@@ -342,9 +342,16 @@
         "奶茶大杯",
         "奶茶中杯",
         "四季春茶",
-        "茉莉绿茶"
+        "茉莉绿茶",
+        "椰果",
+        "布蕾",
+        "奶芙",
+        "牛乳茶",
+        "锡兰红茶",
+        "奶盖",
+        "奶白"
       ],
-      "keyword_count": 120,
+      "keyword_count": 127,
       "image_urls": [
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/milk_tea-01.png",
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/milk_tea-02.png",
@@ -405,9 +412,18 @@
         "鸡翅",
         "鸡块",
         "翅桶",
-        "十翅一桶"
+        "十翅一桶",
+        "热狗",
+        "热狗肠",
+        "烧鸡",
+        "脆皮鸡",
+        "盐酥鸡",
+        "酥肉",
+        "鸡柳",
+        "琵琶腿",
+        "脆皮大烧鸡"
       ],
-      "keyword_count": 12,
+      "keyword_count": 21,
       "image_urls": [
         {
           "imageId": "fried_chicken_01",
@@ -571,9 +587,31 @@
         "炒粉",
         "拌粉",
         "河粉",
-        "肠粉"
+        "肠粉",
+        "老友粉",
+        "汤粉",
+        "卤粉",
+        "榨粉",
+        "滤粉",
+        "卷粉",
+        "汤面",
+        "炒面",
+        "拌面",
+        "腌面",
+        "拉面",
+        "手擀面",
+        "油泼面",
+        "桂林米粉",
+        "常德牛肉粉",
+        "新疆炒米粉",
+        "肥肠粉",
+        "花甲粉",
+        "酸辣粉",
+        "米肠",
+        "米皮",
+        "凉皮"
       ],
-      "keyword_count": 37,
+      "keyword_count": 59,
       "image_urls": [
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/rice_noodles-01.png",
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/rice_noodles-02.png",
@@ -664,9 +702,17 @@
         "烤串",
         "烤肉",
         "烤鸡",
-        "烤鸭"
+        "烤鸭",
+        "炭烤",
+        "烤肠",
+        "烤鸡架",
+        "烤虾",
+        "烤牛肉",
+        "烤羊肉",
+        "烤鸡翅",
+        "烤鸭脖"
       ],
-      "keyword_count": 26,
+      "keyword_count": 34,
       "image_urls": [
         {
           "imageId": "bbq_skewer_01",
@@ -729,9 +775,13 @@
         "饺子",
         "水饺",
         "蒸饺",
-        "煎饺"
+        "煎饺",
+        "干饺",
+        "鲜肉饺",
+        "汤包",
+        "小笼包"
       ],
-      "keyword_count": 16,
+      "keyword_count": 20,
       "image_urls": [
         {
           "imageId": "dumpling_01",
@@ -803,9 +853,14 @@
         "文火慢炖白粥",
         "招牌!皮蛋瘦肉粥",
         "现熬白粥",
-        "老上海葱油饼"
+        "老上海葱油饼",
+        "粥",
+        "粥品",
+        "白粥",
+        "小米粥",
+        "八宝粥"
       ],
-      "keyword_count": 14,
+      "keyword_count": 19,
       "image_urls": [
         {
           "imageId": "porridge_01",
@@ -843,9 +898,15 @@
         "豆浆",
         "油条",
         "早餐",
-        "胡辣汤"
+        "胡辣汤",
+        "煎蛋",
+        "茶叶蛋",
+        "卤蛋",
+        "鹌鹑蛋",
+        "咸蛋",
+        "皮蛋"
       ],
-      "keyword_count": 20,
+      "keyword_count": 26,
       "image_urls": [
         {
           "imageId": "breakfast_side_01",
@@ -939,9 +1000,12 @@
         "欧包",
         "贝果",
         "泡芙",
-        "月饼"
+        "月饼",
+        "蛋糕",
+        "烘焙",
+        "牛角包"
       ],
-      "keyword_count": 25,
+      "keyword_count": 28,
       "image_urls": [
         {
           "imageId": "bread_bakery_01",
@@ -1436,9 +1500,13 @@
         "排骨汤",
         "老鸭汤",
         "猪肚鸡",
-        "炖汤"
+        "炖汤",
+        "汤",
+        "煲",
+        "炖品",
+        "老火汤"
       ],
-      "keyword_count": 35,
+      "keyword_count": 39,
       "image_urls": [
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/soup_stew-01.png",
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/soup_stew-02.png",
@@ -1488,9 +1556,24 @@
         "家常",
         "炒菜",
         "现炒",
-        "小厨"
+        "小厨",
+        "煎蛋",
+        "炒蛋",
+        "炒鸡蛋",
+        "烧茄子",
+        "烧汁",
+        "干锅",
+        "手撕鸡",
+        "手撕",
+        "卤猪肘",
+        "卤肉肠",
+        "卤鸡蛋",
+        "红烧肉",
+        "回锅肉",
+        "酸菜鱼",
+        "番茄炒蛋"
       ],
-      "keyword_count": 35,
+      "keyword_count": 50,
       "image_urls": [
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/home_stir_fry-01.png",
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/home_stir_fry-02.png",
@@ -1542,9 +1625,35 @@
         "便当",
         "快餐",
         "米饭",
-        "双拼"
+        "双拼",
+        "盖码饭",
+        "卤肉飯",
+        "猪脚金饭",
+        "卤猪肘饭",
+        "肉排饭",
+        "牛排饭",
+        "猪排饭",
+        "蛋包饭",
+        "烩饭",
+        "煲仔饭",
+        "石锅饭",
+        "铁板饭",
+        "咖喱饭",
+        "照烧饭",
+        "鳗鱼饭",
+        "烧肉饭",
+        "炸鸡饭",
+        "脆皮鸡饭",
+        "猪脚饭",
+        "隆江猪脚",
+        "鸡腿饭",
+        "黄焖鸡米饭",
+        "饭卷",
+        "饭团",
+        "套餐饭",
+        "商务套餐"
       ],
-      "keyword_count": 37,
+      "keyword_count": 63,
       "image_urls": [
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/rice_meals-01.png",
         "https://qw-cdn.gocdn.cc/calendar/seed-v1/outlined/rice_meals-02.png",
@@ -1665,9 +1774,14 @@
         "炸串",
         "鸡爪",
         "凉皮",
-        "饭团"
+        "饭团",
+        "烤冷面",
+        "炸年糕",
+        "炸薯条",
+        "炸土豆",
+        "臭豆腐"
       ],
-      "keyword_count": 28,
+      "keyword_count": 33,
       "image_urls": [
         {
           "imageId": "street_snacks_01",
