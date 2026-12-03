@@ -101,6 +101,7 @@
     .badge-meituan { color: #6c5900; background: #fff7c8; }
     .badge-hit { color: #386c47; background: var(--green-soft); }
     .badge-miss { color: #9c4141; background: var(--red-soft); }
+    .badge-official { color: #8a5a00; background: #fff2cc; border: 1px solid #f0c060; }
     .bucket-key { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: #555; font-size: 12px; }
     .match-evidence { color: var(--muted); line-height: 1.5; }
     .match-evidence b { color: var(--text); font-weight: 700; }
@@ -336,27 +337,50 @@
       const isHit = matched.ruleKey !== "default";
       const normalizedProductName = normalizeProductName(name);
       const officialImage = platform.key === "eleme" ? (ELEME_OFFICIAL_IMAGE_SNAPSHOT.images[normalizedProductName] || "") : "";
-      return { ...row, productName: name, normalizedProductName, platformKey: platform.key, platformName: platform.name, ...matched, isHit, ruleImage: isHit ? `${IMAGE_ROOT}${matched.ruleKey}-01.png` : DEFAULT_IMAGE, officialImage };
+      const hasOfficial = !!officialImage;
+      // tab2 "覆盖" = 命中业务桶 OR 饿了么有官方图兜底
+      const isCovered = isHit || (platform.key === "eleme" && hasOfficial);
+      const officialOnly = !isHit && platform.key === "eleme" && hasOfficial;  // 只有官方图，规则没命中
+      return { ...row, productName: name, normalizedProductName, platformKey: platform.key, platformName: platform.name, ...matched, isHit, hasOfficial, isCovered, officialOnly, ruleImage: isHit ? `${IMAGE_ROOT}${matched.ruleKey}-01.png` : DEFAULT_IMAGE, officialImage };
     }
 
     const results = RAW_ROWS.map(matchRow);
     const state = { search: "", platform: "all", status: "all", bucket: "all", page: 1, pageSize: 50, imageMode: "rule" };
 
-    function statsFor(rows) {
-      const hit = rows.filter(row => row.isHit).length;
-      return { total: rows.length, hit, miss: rows.length - hit, rate: pct(hit, rows.length) };
+    function statsFor(rows, mode) {
+      const covered = mode === "mixed"
+        ? rows.filter(row => row.isCovered).length
+        : rows.filter(row => row.isHit).length;
+      return { total: rows.length, hit: covered, miss: rows.length - covered, rate: pct(covered, rows.length) };
     }
 
     function renderSummary() {
-      const all = statsFor(results);
-      const eleme = statsFor(results.filter(row => row.platformKey === "eleme"));
-      const meituan = statsFor(results.filter(row => row.platformKey === "meituan"));
+      const mode = state.imageMode;
+      const all = statsFor(results, mode);
+      const eleme = statsFor(results.filter(row => row.platformKey === "eleme"), mode);
+      const meituan = statsFor(results.filter(row => row.platformKey === "meituan"), mode);
+      const officialOnlyCount = results.filter(row => row.officialOnly).length;
+      const isMixed = mode === "mixed";
+      const hitLabel = isMixed ? "覆盖数据量" : "业务桶命中";
+      const hitFoot = isMixed
+        ? "命中业务桶 OR 饿了么有官方图兜底"
+        : "非 default 数据量";
+      const missFoot = isMixed
+        ? "无业务桶且无官方图的饿了么 + default 美团"
+        : "进入 default 的数据量";
+      const rateLabel = isMixed ? "总覆盖率" : "总命中率";
+      const rateFoot = isMixed
+        ? `规则桶命中 ${fmt.format(all.hit - officialOnlyCount)} + 饿了么官方图兜底 ${fmt.format(officialOnlyCount)}`
+        : "业务桶命中 ÷ 全部数据";
+      const extraCard = isMixed
+        ? ["官方图兜底", fmt.format(officialOnlyCount), "饿了么 default 但有官方图，图正确", ""]
+        : ["业务桶数量", "38", "37 张业务 + 1 张 soft_drink", ""];
       document.getElementById("summaryCards").innerHTML = [
         ["原材料总数", fmt.format(all.total), "只读取商品名称、平台", ""],
-        ["业务桶命中", fmt.format(all.hit), "非 default 数据量", "good"],
-        ["未命中", fmt.format(all.miss), "进入 default 的数据量", "bad"],
-        ["总命中率", all.rate, "业务桶命中 ÷ 全部数据", "good"],
-        ["业务桶数量", "38", "37 张原桶 + 1 张非食物桶图", ""]
+        [hitLabel, fmt.format(all.hit), hitFoot, "good"],
+        ["未覆盖（未命中）", fmt.format(all.miss), missFoot, "bad"],
+        [rateLabel, all.rate, rateFoot, "good"],
+        extraCard
       ].map(([label,value,foot,cls]) => `<article class="card metric ${cls}"><span class="metric-label">${label}</span><strong class="metric-value">${value}</strong><span class="metric-foot">${foot}</span></article>`).join("");
       document.getElementById("platformCards").innerHTML = [
         ["eleme","饿了么",eleme,"dot-eleme"], ["meituan","美团",meituan,"dot-meituan"]
@@ -431,11 +455,20 @@
 
     function rowHtml(row) {
       const platformBadge = row.platformKey === "eleme" ? "badge-eleme" : "badge-meituan";
-      const statusBadge = row.isHit ? "badge-hit" : "badge-miss";
+      const isMixed = state.imageMode === "mixed";
+      let statusBadge, statusLabel;
+      if (isMixed) {
+        if (row.isHit) { statusBadge = "badge-hit"; statusLabel = "规则命中"; }
+        else if (row.officialOnly) { statusBadge = "badge-official"; statusLabel = "官方图兜底"; }
+        else { statusBadge = "badge-miss"; statusLabel = "未覆盖"; }
+      } else {
+        statusBadge = row.isHit ? "badge-hit" : "badge-miss";
+        statusLabel = row.isHit ? "已命中" : "未命中";
+      }
       const evidence = row.keyword ? `<b>${escapeHtml(row.keyword)}</b><div class="sub">${escapeHtml(row.methodName)} · priority ${row.priority}</div>` : `<span>${escapeHtml(row.methodName)}</span><div class="sub">未找到业务关键字</div>`;
       const media = imagePresentation(row);
       const imageFallback = state.imageMode === "mixed" && row.platformKey === "eleme" ? "OFFICIAL_MISSING_IMAGE" : "DEFAULT_IMAGE";
-      return `<tr><td class="cell-image"><div class="image-box"><img class="food-img" loading="lazy" src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=${imageFallback}"><span class="image-source ${media.className}">${media.label}</span></div></td><td class="cell-product"><div class="product-name">${highlight(row.productName,row.keyword)}<div class="sub">原材料第 ${fmt.format(row.sourceRow)} 行</div></div></td><td class="cell-platform"><span class="badge ${platformBadge}">${escapeHtml(row.platformName)}</span></td><td class="cell-status"><span class="badge ${statusBadge}">${row.isHit ? "已命中" : "未命中"}</span></td><td class="cell-bucket"><strong>${escapeHtml(row.ruleName)}</strong><span class="bucket-key">${escapeHtml(row.ruleKey)}</span></td><td class="cell-evidence"><div class="match-evidence">${evidence}</div></td></tr>`;
+      return `<tr><td class="cell-image"><div class="image-box"><img class="food-img" loading="lazy" src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=${imageFallback}"><span class="image-source ${media.className}">${media.label}</span></div></td><td class="cell-product"><div class="product-name">${highlight(row.productName,row.keyword)}<div class="sub">原材料第 ${fmt.format(row.sourceRow)} 行</div></div></td><td class="cell-platform"><span class="badge ${platformBadge}">${escapeHtml(row.platformName)}</span></td><td class="cell-status"><span class="badge ${statusBadge}">${statusLabel}</span></td><td class="cell-bucket"><strong>${escapeHtml(row.ruleName)}</strong><span class="bucket-key">${escapeHtml(row.ruleKey)}</span></td><td class="cell-evidence"><div class="match-evidence">${evidence}</div></td></tr>`;
     }
 
     function renderTable() {
@@ -446,9 +479,16 @@
       const pageRows = rows.slice(start, start + state.pageSize);
       document.getElementById("resultBody").innerHTML = pageRows.map(rowHtml).join("");
       document.getElementById("emptyState").hidden = pageRows.length > 0;
+      const isMixed = state.imageMode === "mixed";
+      const hitCount = rows.filter(row => row.isHit).length;
+      const coveredCount = rows.filter(row => row.isCovered).length;
+      const officialOnlyCount = rows.filter(row => row.officialOnly).length;
       const officialCount = rows.filter(row => row.platformKey === "eleme" && row.officialImage).length;
-      const officialSuffix = state.imageMode === "mixed" ? ` · 当前结果含饿了么官方图 ${fmt.format(officialCount)} 条` : "";
-      document.getElementById("resultCount").textContent = `当前筛选 ${fmt.format(rows.length)} 条，其中命中 ${fmt.format(rows.filter(row => row.isHit).length)} 条${officialSuffix}`;
+      if (isMixed) {
+        document.getElementById("resultCount").textContent = `当前筛选 ${fmt.format(rows.length)} 条，其中覆盖 ${fmt.format(coveredCount)} 条（规则桶命中 ${fmt.format(hitCount)} + 饿了么官方图兜底 ${fmt.format(officialOnlyCount)}） · 当前结果含饿了么官方图 ${fmt.format(officialCount)} 条`;
+      } else {
+        document.getElementById("resultCount").textContent = `当前筛选 ${fmt.format(rows.length)} 条，其中命中 ${fmt.format(hitCount)} 条`;
+      }
       document.getElementById("pageInfo").textContent = `第 ${fmt.format(state.page)} / ${fmt.format(totalPages)} 页 · 显示 ${pageRows.length ? fmt.format(start + 1) : 0}–${fmt.format(Math.min(start + state.pageSize, rows.length))} 条`;
       document.getElementById("prevBtn").disabled = state.page <= 1;
       document.getElementById("nextBtn").disabled = state.page >= totalPages;
@@ -474,6 +514,8 @@
         state.imageMode = button.dataset.imageMode;
         state.page = 1;
         renderImageMode();
+        renderSummary();
+        renderBuckets();
         renderTable();
       });
       document.getElementById("searchInput").addEventListener("input", event => { state.search = event.target.value; state.page = 1; renderTable(); });
