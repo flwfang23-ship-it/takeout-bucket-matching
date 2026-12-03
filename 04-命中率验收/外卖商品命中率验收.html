@@ -205,6 +205,7 @@
     <nav class="view-switch" id="imageModeTabs" role="tablist" aria-label="图片来源对比" data-field-id="image-source-tabs">
       <button class="view-tab" type="button" role="tab" data-image-mode="rule" aria-selected="true">规则匹配图<small>美团、饿了么均用业务桶配图</small></button>
       <button class="view-tab" type="button" role="tab" data-image-mode="mixed" aria-selected="false">混合真实图<small>美团规则图 + 饿了么官方图</small></button>
+      <button class="view-tab" type="button" role="tab" data-image-mode="hybrid" aria-selected="false">智能混排图<small>仅 non_food/default 用饿了么官方图，其余统一规则桶配图</small></button>
     </nav>
     <div class="image-mode-note" id="imageModeNote" role="status"></div>
 
@@ -436,26 +437,45 @@
     }
 
     function imagePresentation(row) {
-      if (state.imageMode === "mixed" && row.platformKey === "eleme") {
-        return row.officialImage
-          ? { src: row.officialImage, label: "官方图", className: "source-official", alt: `${row.productName} 官方图` }
-          : { src: OFFICIAL_MISSING_IMAGE, label: "接口无图", className: "source-missing", alt: `${row.productName} 接口无图` };
+      // 美团始终用规则桶配图
+      if (row.platformKey !== "eleme") {
+        return { src: row.ruleImage, label: "规则图", className: "source-rule", alt: `${row.ruleName} 规则图` };
       }
+      // 饿了么三种模式
+      const mode = state.imageMode;
+      const useOfficialInMixed = mode === "mixed";
+      const useOfficialInHybrid = mode === "hybrid" && (row.ruleKey === "non_food" || row.ruleKey === "default");
+      if ((useOfficialInMixed || useOfficialInHybrid) && row.officialImage) {
+        return { src: row.officialImage, label: "官方图", className: "source-official", alt: `${row.productName} 官方图` };
+      }
+      if ((useOfficialInMixed || useOfficialInHybrid) && !row.officialImage) {
+        return { src: OFFICIAL_MISSING_IMAGE, label: "接口无图", className: "source-missing", alt: `${row.productName} 接口无图` };
+      }
+      // rule 模式 / hybrid 模式命中业务桶 → 规则桶配图
       return { src: row.ruleImage, label: "规则图", className: "source-rule", alt: `${row.ruleName} 规则图` };
     }
 
     function renderImageMode() {
       const elemeRows = results.filter(row => row.platformKey === "eleme");
       const officialCount = elemeRows.filter(row => row.officialImage).length;
+      const nonFood = elemeRows.filter(r => r.ruleKey === "non_food").length;
+      const dft = elemeRows.filter(r => r.ruleKey === "default").length;
       document.querySelectorAll("[data-image-mode]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.imageMode === state.imageMode)));
-      document.getElementById("imageModeNote").innerHTML = state.imageMode === "mixed"
-        ? `<span><b>混合真实图：</b>美团继续使用规则桶配图；饿了么优先使用正式服接口返回的商品原图，无图时明确显示“接口无图”。</span><span>饿了么官方图覆盖 <b>${fmt.format(officialCount)} / ${fmt.format(elemeRows.length)}（${pct(officialCount,elemeRows.length)}）</b></span>`
-        : `<span><b>规则匹配图：</b>美团和饿了么都使用相同的 37 张业务桶配图，便于检查规则与图片语义。</span><span>切换第二个 Tab 可查看真实混排效果</span>`;
+      let noteHtml;
+      if (state.imageMode === "mixed") {
+        noteHtml = `<span><b>混合真实图：</b>美团继续使用规则桶配图；饿了么所有桶都优先使用正式服接口返回的商品原图，无图时明确显示"接口无图"。</span><span>饿了么官方图覆盖 <b>${fmt.format(officialCount)} / ${fmt.format(elemeRows.length)}（${pct(officialCount,elemeRows.length)}）</b></span>`;
+      } else if (state.imageMode === "hybrid") {
+        noteHtml = `<span><b>智能混排图：</b>美团始终使用规则桶配图；饿了么命中 <b>non_food / default</b> 桶的用官方图兜底，其余 <b>37 个业务桶</b> 统一使用规则桶配图（视觉一致）。</span><span>饿了么 non_food + default 共 <b>${fmt.format(nonFood + dft)} 条</b>（官方图可覆盖其中有返回的部分）</span>`;
+      } else {
+        noteHtml = `<span><b>规则匹配图：</b>美团和饿了么都使用相同的 37 张业务桶配图，便于检查规则与图片语义。</span><span>切换第二个 Tab 可查看真实混排效果</span>`;
+      }
+      document.getElementById("imageModeNote").innerHTML = noteHtml;
     }
 
     function rowHtml(row) {
       const platformBadge = row.platformKey === "eleme" ? "badge-eleme" : "badge-meituan";
       const isMixed = state.imageMode === "mixed";
+      const isHybrid = state.imageMode === "hybrid";
       let statusBadge, statusLabel;
       if (isMixed) {
         if (row.isHit) { statusBadge = "badge-hit"; statusLabel = "规则命中"; }
@@ -480,6 +500,7 @@
       document.getElementById("resultBody").innerHTML = pageRows.map(rowHtml).join("");
       document.getElementById("emptyState").hidden = pageRows.length > 0;
       const isMixed = state.imageMode === "mixed";
+      const isHybrid = state.imageMode === "hybrid";
       const hitCount = rows.filter(row => row.isHit).length;
       const coveredCount = rows.filter(row => row.isCovered).length;
       const officialOnlyCount = rows.filter(row => row.officialOnly).length;
